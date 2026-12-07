@@ -8,7 +8,7 @@
 |---|---|
 | 作業系統 | macOS（Apple Silicon arm64） |
 | Node.js / npm | v26.13.0 / 11.20.0 |
-| Git | 已安裝 2.39.5；專案目錄**尚未**初始化 Git（不擅自 init / commit）。2026-12-07 晚間依你的要求初始化，推送到私人 repo `eric452186/gamelink` |
+| Git | 已安裝 2.39.5；專案目錄**尚未**初始化 Git（不擅自 init / commit）。2026-12-07 晚間依你的要求初始化，推送到 GitHub repo `eric452186/gamelink`（先設為私人，當晚依你的要求改為公開） |
 | 既有檔案 | 僅 `GameLink_CLAUDE.md`（保留不動） |
 | 瀏覽器 | 本機 Google Chrome（Playwright 以 `channel: "chrome"` 執行，免下載瀏覽器） |
 
@@ -114,4 +114,4 @@ tests/          unit / integration（記憶體 DB）/ chain（臨時 Hardhat 節
 
 ## 6. 狀態（2026-12-07）
 
-Phase 1–7 皆已實作。最終一輪實際執行的 lint、typecheck、單元／整合、合約、鏈上整合、E2E（模擬與鏈上）與 client bundle 檢查結果記錄在 `PROGRESS.md`「最終驗證」。原本尚未做的兩件事已於 2026-12-07 晚間完成：以真正的 MetaMask 擴充功能走完 README 8.1（本機鏈），以及部署到 Sepolia 並完成綁定與鑄造實測（見 `PROGRESS.md` Phase 8）。程式碼已推送到私人 GitHub repo `eric452186/gamelink`；私鑰設定檔與資料庫不納入版本控制。
+Phase 1–7 皆已實作。最終一輪實際執行的 lint、typecheck、單元／整合、合約、鏈上整合、E2E（模擬與鏈上）與 client bundle 檢查結果記錄在 `PROGRESS.md`「最終驗證」。原本尚未做的兩件事已於 2026-12-07 晚間完成：以真正的 MetaMask 擴充功能走完 README 8.1（本機鏈），以及部署到 Sepolia 並完成綁定與鑄造實測（見 `PROGRESS.md` Phase 8）。程式碼已推送到 GitHub repo `eric452186/gamelink`，當晚依你的要求改為公開；私鑰設定檔與資料庫不納入版本控制。

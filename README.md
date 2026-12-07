@@ -67,7 +67,7 @@ GameLink 是期末專題原型：**玩家前台**（會員卡、任務、積分�
 
 ## 3. 安裝與啟動（Windows／macOS／Linux）
 
-程式碼放在私人 repo <https://github.com/eric452186/gamelink>，要先被加為協作者才看得到。取得程式碼：`git clone https://github.com/eric452186/gamelink.git`，再進入 `gamelink` 資料夾執行下列步驟。私鑰設定檔（`.env.local` 等）不在 repo 裡，請依 `.env.example` 自行建立。
+程式碼放在公開 repo <https://github.com/eric452186/gamelink>（2026-12-07 起公開），不用登入就能取得：`git clone https://github.com/eric452186/gamelink.git`，或在 repo 頁面按「Code → Download ZIP」（解壓後的資料夾是 `gamelink-main`），再進入該資料夾執行下列步驟。注意不要下載成 `gamelink-nft-metadata`：那個 repo 只放 NFT 的 metadata 和圖片，沒有網站程式。私鑰設定檔（`.env.local` 等）不在 repo 裡，請依 `.env.example` 自行建立。
 
 **macOS／Linux（bash／zsh）**
 

@@ -476,4 +476,28 @@ API 與 metadata
   - 交易 `0xd5c60db876b6d6246ad47bb8298e18a4e328dbb3b6382bf900284badfd00870e`，區塊時間 21:19:12。
   - `locked` 是 true（不可轉讓）；tokenURI 指向 GitHub Pages（`…/gamelink-nft-metadata/membership-card.json`），不是 localhost。
   - 目前會員卡合約共 2 枚，收藏品合約 0 枚。
-- **同學從 GitHub 下載的內容不對**：網站程式的 repo `gamelink` 是私人的（沒權限會看到 404），他看得到的只有公開的 `gamelink-nft-metadata`（只有 NFT 的 JSON 和圖片）。改用 `gamelink.zip`，裡面和 GitHub 上 `f19e8fc` 的 208 個檔案完全相同。
+- **同學從 GitHub 下載的內容不對**：網站程式的 repo `gamelink` 當時是私人的（沒權限會看到 404；之後已改為公開，見下一節），他看得到的只有公開的 `gamelink-nft-metadata`（只有 NFT 的 JSON 和圖片）。改用 `gamelink.zip`，裡面和 GitHub 上 `f19e8fc` 的 208 個檔案完全相同。
+
+---
+
+## repo 改為公開（2026-12-07 約 21:28，依你的要求）
+
+**公開前的檢查**：公開後整段 Git 歷史都看得到，所以不只檢查最新版本。
+
+- 用不印出任何數值的腳本，掃描所有分支的 3 個提交、216 個檔案版本（包含還沒推送的 `minter-role-scripts`）：
+  - 3 把非公開私鑰（`.env.local` 和 `.env.sepolia.local` 的 minter、`blockchain/.env` 的部署者）都沒有出現。
+  - 沒有學校信箱網域、學號、電腦使用者名稱或本機家目錄路徑。
+  - 歷史中從來沒有提交過 `.env`（範本除外）或 `.sqlite` 檔。
+  - 所有提交的作者都是 noreply 信箱。
+- 在 GitHub 上的 `main`（`f19e8fc`）再找一次姓名、學號、email：只找到規格書與說明文字裡的一般用語；email 只有 `example.test`。
+- 會公開的只有 GitHub 上的 `main`（`f19e8fc`）。`minter-role-scripts` 分支還沒推送。
+
+**執行**：`gh repo edit eric452186/gamelink --visibility public --accept-visibility-change-consequences`
+
+**公開後核對**（都是沒有登入的狀態）：
+
+- GitHub 顯示 PUBLIC。
+- repo 頁面與「Download ZIP」連結都回應 200（只看標頭，沒有下載）。
+- `git ls-remote` 不用帳號就能列出 `main`。
+
+**文件**：README 第 3 節改成公開 repo 的取得方式，並提醒不要下載成 `gamelink-nft-metadata`；PLAN 第 1、6 節改成「已改為公開」。
