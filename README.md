@@ -241,7 +241,7 @@ KPI 與圖表的定義寫在 `/admin` 的說明區與 tooltip 中（例如 DAU�
 | GameLinkMembership（會員卡） | [`0xbdF6E144E4FC4FF7b7880A884587406034C1ed2a`](https://sepolia.etherscan.io/address/0xbdF6E144E4FC4FF7b7880A884587406034C1ed2a) |
 | GameLinkCollectibles（徽章／收藏） | [`0xF870e64aa469162D1c333ee8D26FbbD6C6e50B67`](https://sepolia.etherscan.io/address/0xF870e64aa469162D1c333ee8D26FbbD6C6e50B67) |
 | 部署區塊（`NFT_FROM_BLOCK`） | 12288043 |
-| admin（部署者）／minter | `0xf0c7328669b16d885A3087b672d46192F4704746`／`0xc7F5e393a2B8aE587fa04d9cCCeEd91295d34B1F`（不同錢包，職責分離） |
+| admin（部署者）／minter | `0xf0c7328669b16d885A3087b672d46192F4704746`／`0xc7F5e393a2B8aE587fa04d9cCCeEd91295d34B1F`（不同錢包，職責分離）；另一台電腦用的第二個 minter `0x93c5e894d3f42E98b2ae0A1652238ABfb823Dc56`（2026-12-07 21:08 授權，見 `blockchain/README.md` 7.1） |
 | metadata（tokenURI） | `https://eric452186.github.io/gamelink-nft-metadata/<slug>.json`（GitHub Pages；repo [eric452186/gamelink-nft-metadata](https://github.com/eric452186/gamelink-nft-metadata)） |
 | 實測鑄造 | 會員卡 token #1 → 玩家錢包 `0xB0c9CDAF2A7B75dD1C7Ac4118C34d0B3fCA7e737`，交易 [`0x863d3efe…af64`](https://sepolia.etherscan.io/tx/0x863d3efe69e9d37546a93e27683a47f01a5f374d7456676ee412cbbe9af4af64)（區塊 12288071）；資料庫、`check:owner:sepolia`（`ownerOf`、`locked`、`tokenURI`、claimId）與 Etherscan 三方核對一致 |
 
@@ -264,6 +264,7 @@ MINT_RECEIPT_TIMEOUT_MS=90000
 - **上台前**：`npm run nft:check-chain` 檢查 RPC、兩份合約與 `MINTER_ROLE`、minter 餘額、事件查詢與 metadata／圖片（唯讀，不顯示私鑰）。
 - 綁定時網站會請 MetaMask 切換到 Sepolia；鑄造由伺服器 minter 付 gas，玩家錢包不需要 ETH。Sepolia 約 12 秒一個區塊，鑄造約需 10～60 秒；超過 `MINT_RECEIPT_TIMEOUT_MS` 時會維持「鑄造中」，按「核對鏈上狀態」即可補記，不會重複鑄造。
 - 會員卡每個錢包限一張：`0xB0c9…7e737` 已持有 token #1，再次展示鑄造時請用另一個測試帳戶。
+- **另一台電腦也要在 Sepolia 鑄造**：不要共用 minter 私鑰。請對方建立自己的 minter 測試帳戶，只把地址給你。你在 `blockchain/` 執行 `MINTER=0x… npm run minter:grant:sepolia` 先預覽，再加 `CONFIRM=yes` 送出，並轉一點 Sepolia ETH 給它。對方把自己的 minter 私鑰填進他的 `.env.local`。步驟見 `blockchain/README.md` 7.3。共用同一個 minter 的電腦不可以同時按鑄造（會搶同一個交易序號）。
 - 已確認的收藏會連到 Etherscan 交易頁；本機鏈則永遠不顯示 explorer 連結。
 - Sepolia 現行 gas 計價與本機 Hardhat 不同：部署約 1,016 萬 gas／份（本機約 148 萬），會員卡鑄造 1,022,913 gas（本機 214,170）；但費率很低，兩份合約部署合計只花約 0.0000001 Sepolia ETH。
 - 更新 metadata：`npm run nft:export-metadata -- --out <資料夾> --image-base https://eric452186.github.io/gamelink-nft-metadata`，連同 `public/brand`、`public/items` 圖片推送到上述 repo。已鑄造 NFT 的 tokenURI 不會改變。

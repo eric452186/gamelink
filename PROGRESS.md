@@ -423,3 +423,57 @@ API 與 metadata
   - 設定檔裡的網址都不含 API 金鑰；專案檔案裡也沒有學校信箱。
 - **推送後核對**：遠端最新提交與本機一致，遠端檔案數 208，設定檔只有 `.env.example` 與 `blockchain/.env.example` 兩個範本。
 - **之後更新**：`git add -A` → `git commit -m "說明"` → `git push`。
+
+---
+
+## 第二個 minter：授予／撤銷 MINTER_ROLE（2026-12-07 20:40–21:02，依你的選擇）
+
+**起因**
+
+- 20:40 左右兩台 Windows 同時按了鑄造。我在 20:42、20:43 直接查 Sepolia：
+  - 會員卡合約只有預演的 token #1，收藏品合約 0 枚。
+  - minter `0xc7F5…4B1F` 的 nonce 仍是 1，沒有等待中的交易。
+  - 結論：兩台的交易都沒有上鏈，沒有重複鑄造。兩台 Windows 各自資料庫裡的狀態，要看各自的畫面。
+- Mac 這台的資料庫沒有綁定錢包，也沒有鑄造紀錄。
+- 網站的 `runMintExclusive()` 只能讓同一台電腦內的鑄造排隊。不同電腦共用同一個 minter 時，會搶同一個 nonce。
+- 另一位使用者也想在 Sepolia 鑄造。你選擇「給他自己的 minter」，不共用私鑰。
+
+**新增**
+
+- `blockchain/scripts/lib/minter-role.ts`（共用邏輯）、`scripts/minter-grant.ts`、`scripts/minter-revoke.ts`。
+- `blockchain/package.json`：`minter:grant:local`、`minter:grant:sepolia`、`minter:revoke:local`、`minter:revoke:sepolia`。
+- 文件：`blockchain/README.md` 4.3、7.3、第 8、10、11 節；根目錄 README 8.3。
+
+**實際執行**（臨時 Hardhat 節點；部署紀錄寫到暫存資料夾，沒有動到 `deployments/`；測完已停止節點）
+
+| 項目 | 結果 |
+|---|---|
+| `npm run typecheck`（blockchain） | 通過 |
+| 防呆：沒給 `MINTER`、貼成私鑰格式、地址格式錯誤、`MINTER` 是 admin | 4 項都停止（exit 1）；私鑰格式的輸入沒有被印出來 |
+| 預覽授權（沒加 `CONFIRM`） | 列出「需要授予」、2 筆交易與預估費用；沒有送交易，帳戶 #5 鑄造仍被拒絕 |
+| `CONFIRM=yes` 授權帳戶 #5 | 2 筆交易確認，兩份合約 `hasRole` 都是 ✔ |
+| 再授權一次 | 顯示不需要變更，沒有送交易 |
+| 帳戶 #5 實際鑄造 | 會員卡 token #2、收藏品 token #1 都成功 |
+| 撤銷主要 minter（沒加 `ALLOW_PRIMARY`） | 拒絕（exit 1） |
+| 預覽撤銷，再 `CONFIRM=yes` 撤銷 | 2 筆交易確認，兩份合約都沒有角色 |
+| 撤銷後帳戶 #5 鑄造 | 被合約拒絕（`AccessControlUnauthorizedAccount`） |
+
+- 第一次實測鑄造時，我的暫時測試程式沿用了 ethers 快取的 nonce，第二筆失敗。改成和網站一樣關閉快取（`cacheTimeout: -1`）後重跑，兩份合約都成功。這是測試程式的問題，不是授權腳本的問題。
+- **Sepolia 預覽**（沒有送交易）：
+  - 對方的 minter 是 `0x93c5e894d3f42E98b2ae0A1652238ABfb823Dc56`。它是一般錢包帳號，從沒送過交易，已經有 0.05 SepoliaETH。
+  - 兩份合約都還沒有給它角色。授權要送 2 筆交易，預估 269,290 gas，費用上限約 0.00000001 ETH。
+- **Sepolia 授權**（21:08，你確認地址後執行 `MINTER=0x93c5… CONFIRM=yes npm run minter:grant:sepolia`）：
+  - 會員卡合約：交易 `0x94ad972dabb2372fca80cfbbd99982898c6b1454edf33037a8b81d678eefbbf4`，區塊 12288863（21:08:36）。
+  - 收藏品合約：交易 `0x6cbab3fe36d313956af2596eb64602537271653f9b6401c34acdad727513c5dd`，區塊 12288864（21:08:48）。
+  - 兩筆都由 admin `0xf0c7…4746` 送出，執行成功。
+- **另外用獨立連線核對**：
+  - 新 minter `0x93c5…Dc56` 在兩份合約都有 `MINTER_ROLE`。
+  - 原本的 minter `0xc7F5…4B1F` 仍然有 `MINTER_ROLE`。
+  - admin 仍然沒有 `MINTER_ROLE`（職責分離沒變）。
+- **同學的電腦設定完成**：`.env.local` 改用他自己 minter 的私鑰，`npm run nft:check-chain` 全部正常（依你回報）。新 minter 本來就有 0.05 SepoliaETH，沒有另外轉。
+- **同學實際鑄造（鏈上核對）**：
+  - 會員卡 Token #2，持有者 `0x5682aAa4DC762e09c4570C81547c4929d064A285`，由新 minter `0x93c5…Dc56` 鑄造。
+  - 交易 `0xd5c60db876b6d6246ad47bb8298e18a4e328dbb3b6382bf900284badfd00870e`，區塊時間 21:19:12。
+  - `locked` 是 true（不可轉讓）；tokenURI 指向 GitHub Pages（`…/gamelink-nft-metadata/membership-card.json`），不是 localhost。
+  - 目前會員卡合約共 2 枚，收藏品合約 0 枚。
+- **同學從 GitHub 下載的內容不對**：網站程式的 repo `gamelink` 是私人的（沒權限會看到 404），他看得到的只有公開的 `gamelink-nft-metadata`（只有 NFT 的 JSON 和圖片）。改用 `gamelink.zip`，裡面和 GitHub 上 `f19e8fc` 的 208 個檔案完全相同。

@@ -14,6 +14,10 @@
     "sepolia:preflight": "hardhat run scripts/sepolia-preflight.ts --network sepolia",
     "check:owner": "hardhat run scripts/check-owner.ts --network localhost",
     "check:owner:sepolia": "hardhat run scripts/check-owner.ts --network sepolia",
+    "minter:grant:local": "hardhat run scripts/minter-grant.ts --network localhost",
+    "minter:grant:sepolia": "hardhat run scripts/minter-grant.ts --network sepolia",
+    "minter:revoke:local": "hardhat run scripts/minter-revoke.ts --network localhost",
+    "minter:revoke:sepolia": "hardhat run scripts/minter-revoke.ts --network sepolia",
     "clean": "hardhat clean"
   },
   "dependencies": {

@@ -83,6 +83,7 @@ npm run typecheck   # 選用：TypeScript 型別檢查（config、tests、script
 - `constructor(address admin, address minter)`：任一為零地址即 revert `ZeroAddress()`。
 - admin 預設**沒有** `MINTER_ROLE`（職責分離）；minter 也不能授予角色。
 - 若 minter 私鑰外洩：admin 以 `revokeRole(MINTER_ROLE, 舊地址)` 撤銷，再 `grantRole` 給新的 minter。
+- 讓另一台電腦用自己的 minter（不共用私鑰）：`npm run minter:grant:sepolia`；不再需要時 `npm run minter:revoke:sepolia`（見 7.3）。
 
 ### 4.4 claimId（資格 ID）
 
@@ -250,6 +251,7 @@ $env:LOCAL_RPC_URL="http://127.0.0.1:8546"; npm run deploy:local
 | `GameLinkCollectibles` | `0xF870e64aa469162D1c333ee8D26FbbD6C6e50B67`；部署交易 `0xc6f39d46102d4b29764d81ad5862ca5780359b41af40a31e47c067c3e95ac227`（區塊 12288044，gasUsed 10,063,596） |
 | admin（`DEFAULT_ADMIN_ROLE`） | `0xf0c7328669b16d885A3087b672d46192F4704746` |
 | minter（`MINTER_ROLE`） | `0xc7F5e393a2B8aE587fa04d9cCCeEd91295d34B1F` |
+| 第二個 minter（另一台電腦用；2026-12-07 21:08 以 `minter:grant:sepolia` 授權，見 7.3） | `0x93c5e894d3f42E98b2ae0A1652238ABfb823Dc56`；授權交易：會員卡 `0x94ad972dabb2372fca80cfbbd99982898c6b1454edf33037a8b81d678eefbbf4`（區塊 12288863）、收藏品 `0x6cbab3fe36d313956af2596eb64602537271653f9b6401c34acdad727513c5dd`（區塊 12288864） |
 | 部署紀錄 | `deployments/sepolia.json`（地址是公開資訊，可以提交） |
 | 實測鑄造 | 會員卡 token #1 → `0xB0c9CDAF2A7B75dD1C7Ac4118C34d0B3fCA7e737`；交易 `0x863d3efe69e9d37546a93e27683a47f01a5f374d7456676ee412cbbe9af4af64`（區塊 12288071，gasUsed 1,022,913）。`check:owner:sepolia`：`ownerOf` 正確、`locked`＝true、`tokenIdForClaim` 與 tokenId 一致 |
 | 費用 | 兩份合約部署合計約 0.0000001 Sepolia ETH；一次鑄造約 0.000000004 Sepolia ETH（當時費率約 0.000004～0.000005 gwei） |
@@ -292,6 +294,42 @@ $env:LOCAL_RPC_URL="http://127.0.0.1:8546"; npm run deploy:local
    會額外印出 `https://sepolia.etherscan.io/nft/<合約>/<tokenId>` 連結。
 10. （未做）Etherscan 原始碼驗證：toolbox 已內含 `hardhat-verify`，但需另外設定 Etherscan API key；本專題**未設定、未實測**此步驟。
 
+### 7.3 讓另一台電腦用自己的 minter（授予／撤銷 `MINTER_ROLE`）
+
+多台電腦都要在 Sepolia 鑄造時，不要共用同一把 minter 私鑰：
+
+- 私鑰交出去就收不回來。
+- 同一個 minter 從兩台電腦同時送交易，會搶同一個 nonce。網站的 `runMintExclusive()` 只能讓同一台電腦內的鑄造排隊。
+
+所以改成每台電腦各用一個 minter 測試錢包，再由 admin 授權：
+
+1. 對方在 MetaMask 建立一個只當 minter 用的新測試帳戶（所屬錢包不可以有真實資產），只把**地址**傳過來。
+2. 在 admin 這台（有 `blockchain/.env`）先預覽，再加 `CONFIRM=yes` 送出：
+   ```bash
+   MINTER=0x對方的地址 npm run minter:grant:sepolia
+   MINTER=0x對方的地址 CONFIRM=yes npm run minter:grant:sepolia
+   ```
+   兩份合約各送一筆 `grantRole`，送出後再用 `hasRole` 核對一次。
+3. 轉一點 Sepolia ETH 給新 minter 支付鑄造 gas。一次鑄造目前不到 0.0000001 ETH，給 0.01 就夠用很久。
+4. 對方在自己的 `.env.local` 填根目錄 README 8.3 的設定，`MINTER_PRIVATE_KEY` 填他自己那個 minter 帳戶的私鑰（只留在他的電腦）。再執行 `npm run nft:check-chain`，確認出現「minter 有 MINTER_ROLE」。
+5. 不再需要時撤銷：`MINTER=0x對方的地址 CONFIRM=yes npm run minter:revoke:sepolia`。
+
+腳本（`scripts/lib/minter-role.ts`）的保護：
+
+- 沒加 `CONFIRM=yes` 時只預覽（目前角色、要送幾筆交易、預估費用），不送交易。
+- 只接受 chainId 31337／11155111。合約地址讀 `deployments/<network>.json`，並核對 chainId。
+- `MINTER` 不是有效地址就停止，而且不把輸入印出來。看起來像私鑰（64 個十六進位字元）時，會特別提醒並停止。
+- 拒絕把 admin 自己設為 minter（職責分離）。非本機網路拒絕授權給 Hardhat 公開帳戶。
+- 撤銷部署紀錄裡的主要 minter 時，必須另外加 `ALLOW_PRIMARY=yes`，避免誤撤自己網站正在用的 minter。
+- 送出前確認執行者在兩份合約都有 `DEFAULT_ADMIN_ROLE`，而且餘額夠付 gas。
+
+本機實測（2026-12-07，臨時 Hardhat 節點）：
+
+- 4 項防呆都正確停止；預覽沒有送出交易。
+- 授權後，帳戶 #5 在兩份合約都實際鑄造成功（會員卡 token #2、收藏品 token #1）。
+- 重複授權時顯示不需要變更；撤銷主要 minter 被擋下。
+- 撤銷 #5 後再鑄造，被合約以 `AccessControlUnauthorizedAccount` 拒絕。
+
 ---
 
 ## 8. 安全注意事項
@@ -299,7 +337,7 @@ $env:LOCAL_RPC_URL="http://127.0.0.1:8546"; npm run deploy:local
 - **Hardhat 預設帳戶（`npm run node` 印出的 20 組私鑰）是全世界公開的測試金鑰**，任何人都能拿走轉入這些地址的資產。只能用在本機鏈（chainId 31337），絕不可用在 Sepolia、主網或任何有真實資產的網路；部署腳本在非本機網路遇到前 3 個預設帳戶會直接拒絕。
 - 不提交任何秘密：`.gitignore` 已排除 `.env`、`.env.*`（保留 `.env.example`）；Next.js 的 `.env.local` 也不可提交。
 - `MINTER_PRIVATE_KEY` 只能存在 Next.js 伺服器端環境變數：不可使用 `NEXT_PUBLIC_` 前綴、不可出現在前端 bundle 或 log。
-- admin 與 minter 分開；minter 外洩時由 admin 撤銷角色。
+- admin 與 minter 分開；minter 外洩時由 admin 撤銷角色。多台電腦各用自己的 minter，不共用私鑰（見 7.3）。
 - 永遠不要向玩家索取私鑰或助記詞；綁定錢包只用 nonce 簽名驗證。
 - 鏈上不放個資：claimId 為隨機值，metadata 不含 email、登入、消費、積分等 CRM 資料。
 - 不使用主網：部署腳本只允許 chainId 31337 與 11155111。本專題的鏈上資產沒有任何兌現功能。
@@ -335,6 +373,9 @@ $env:LOCAL_RPC_URL="http://127.0.0.1:8546"; npm run deploy:local
 | `npm run deploy:sepolia` | 部署到 Sepolia（需先設定 `.env`） |
 | `npm run check:owner` | 以 `CONTRACT`、`TOKEN_ID` 查詢鏈上資料（`localhost`） |
 | `npm run check:owner:sepolia` | 同上，查詢 Sepolia，並印出 Etherscan NFT 連結 |
+| `npm run minter:grant:sepolia` | 授予 `MINTER` 指定的地址 `MINTER_ROLE`（兩份合約）；沒加 `CONFIRM=yes` 只預覽（見 7.3） |
+| `npm run minter:revoke:sepolia` | 撤銷 `MINTER_ROLE`；撤銷主要 minter 另外需要 `ALLOW_PRIMARY=yes` |
+| `npm run minter:grant:local`、`npm run minter:revoke:local` | 同上，對本機節點 |
 | `npm run clean` | 清除 `artifacts`、`cache` 與 TypeChain 產物 |
 
 ## 11. 環境變數
@@ -344,7 +385,10 @@ $env:LOCAL_RPC_URL="http://127.0.0.1:8546"; npm run deploy:local
 | `LOCAL_RPC_URL` | `localhost` 網路的 RPC | `http://127.0.0.1:8545` |
 | `MINTER_ADDRESS` | 部署時授予 `MINTER_ROLE` 的地址（任何網路；優先於下一項） | 本機：Account #1；Sepolia：見下一項 |
 | `SEPOLIA_MINTER_ADDRESS` | 只在非本機網路使用的 minter 地址（不是私鑰） | 未設定時改用部署者並顯示警告 |
-| `DEPLOYMENTS_FILE` | 部署結果 JSON 路徑 | `deployments/<network>.json` |
+| `DEPLOYMENTS_FILE` | 部署結果 JSON 路徑（`minter:*` 也從這裡讀合約地址） | `deployments/<network>.json` |
+| `MINTER` | `minter:grant`／`minter:revoke` 的對象地址（不是私鑰） | 無（必填） |
+| `CONFIRM` | 設為 `yes` 才會真的送出授權／撤銷交易 | 只預覽 |
+| `ALLOW_PRIMARY` | 撤銷部署紀錄裡的主要 minter 時必須設為 `yes` | 拒絕撤銷 |
 | `SEPOLIA_RPC_URL` | Sepolia RPC（與下一項同時設定才啟用） | 無 |
 | `SEPOLIA_DEPLOYER_PRIVATE_KEY` | Sepolia 部署者「測試錢包」私鑰 | 無 |
 | `CONTRACT`、`TOKEN_ID` | `check-owner` 查詢對象 | 無 |
