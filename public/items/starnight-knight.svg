@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="星夜騎士造型">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1E1150"/>
+      <stop offset="1" stop-color="#0B1530"/>
+    </linearGradient>
+    <linearGradient id="armor" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#C4B5FD"/>
+      <stop offset=".55" stop-color="#8B5CF6"/>
+      <stop offset="1" stop-color="#4C1D95"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="56" fill="url(#sky)"/>
+  <g fill="#E9E5FF">
+    <circle cx="80" cy="90" r="3"/><circle cx="150" cy="60" r="2"/><circle cx="420" cy="80" r="3"/>
+    <circle cx="380" cy="150" r="2"/><circle cx="60" cy="210" r="2"/><circle cx="460" cy="230" r="2.5"/>
+    <circle cx="110" cy="400" r="2"/><circle cx="430" cy="420" r="2"/>
+  </g>
+  <path d="M256 70c-82 0-136 62-136 150v96c0 26 12 50 34 64l102 64 102-64c22-14 34-38 34-64v-96c0-88-54-150-136-150z" fill="url(#armor)" stroke="#EDE9FE" stroke-width="4"/>
+  <path d="M168 230h176v34c0 10-8 18-18 18H186c-10 0-18-8-18-18z" fill="#0B1024"/>
+  <path d="M190 250h132" stroke="#22D3EE" stroke-width="6" stroke-linecap="round"/>
+  <path d="M256 92v120" stroke="#EDE9FE" stroke-width="6" stroke-linecap="round" opacity=".7"/>
+  <path d="M256 330l12 26 28 4-20 20 5 28-25-13-25 13 5-28-20-20 28-4z" fill="#F5C76A"/>
+  <path d="M120 180c-40-20-60-60-56-100 36 18 62 46 72 82z" fill="#8B5CF6" opacity=".8"/>
+  <path d="M392 180c40-20 60-60 56-100-36 18-62 46-72 82z" fill="#8B5CF6" opacity=".8"/>
+</svg>

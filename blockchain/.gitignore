@@ -1,0 +1,16 @@
+# 依賴與 Hardhat 產物（可由 npm install / npm run compile 重新產生）
+node_modules/
+artifacts/
+cache/
+typechain-types/
+coverage/
+coverage.json
+
+# 秘密設定：只提交 .env.example
+.env
+.env.*
+!.env.example
+
+# 本機鏈每次重啟就失效的部署紀錄（Sepolia 的 deployments/sepolia.json 可提交，地址是公開資訊）
+deployments/localhost.json
+deployments/hardhat.json

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="傳說武器外觀">
+  <defs>
+    <radialGradient id="aura" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#F5C76A" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#F5C76A" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="blade" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset=".5" stop-color="#C7F5FF"/>
+      <stop offset="1" stop-color="#22D3EE"/>
+    </linearGradient>
+    <linearGradient id="hilt" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFE3A3"/>
+      <stop offset="1" stop-color="#C08A2E"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="56" fill="#121B2E"/>
+  <circle cx="256" cy="256" r="230" fill="url(#aura)"/>
+  <g transform="rotate(-45 256 256)">
+    <path d="M256 40l26 60v220h-52V100z" fill="url(#blade)" stroke="#E0FBFF" stroke-width="3"/>
+    <path d="M256 70v240" stroke="#22D3EE" stroke-opacity=".7" stroke-width="4"/>
+    <rect x="176" y="318" width="160" height="26" rx="13" fill="url(#hilt)"/>
+    <rect x="242" y="344" width="28" height="86" rx="10" fill="#5B3A16"/>
+    <circle cx="256" cy="448" r="22" fill="url(#hilt)"/>
+    <circle cx="256" cy="331" r="10" fill="#8B5CF6"/>
+  </g>
+  <g fill="#F5C76A">
+    <path d="M104 120l6 16 16 6-16 6-6 16-6-16-16-6 16-6z"/>
+    <path d="M400 380l5 12 12 5-12 5-5 12-5-12-12-5 12-5z"/>
+    <path d="M410 110l4 9 9 4-9 4-4 9-4-9-9-4 9-4z"/>
+  </g>
+</svg>

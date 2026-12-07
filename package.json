@@ -1,0 +1,60 @@
+{
+  "name": "gamelink",
+  "version": "1.0.0",
+  "private": true,
+  "description": "GameLink－結合 NFT 會員獎勵機制之遊戲 CRM 商業模式（期末專題原型）",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "next build && playwright test",
+    "test:e2e:chain": "npm --prefix blockchain run compile && next build && playwright test --config playwright.chain.config.ts",
+    "test:chain": "npm --prefix blockchain run compile && vitest run --config vitest.chain.config.ts",
+    "db:migrate": "tsx scripts/migrate.ts",
+    "db:seed": "tsx scripts/seed.ts",
+    "db:reset": "tsx scripts/reset.ts",
+    "nft:export-metadata": "tsx scripts/export-metadata.ts",
+    "nft:migrate-mock": "tsx scripts/migrate-mock-assets.ts",
+    "nft:check-chain": "tsx scripts/check-chain.ts",
+    "check:bundle": "tsx scripts/check-client-bundle.ts",
+    "chain:install": "npm --prefix blockchain install",
+    "chain:compile": "npm --prefix blockchain run compile",
+    "chain:test": "npm --prefix blockchain test",
+    "chain:node": "npm --prefix blockchain run node",
+    "chain:deploy": "npm --prefix blockchain run deploy:local"
+  },
+  "dependencies": {
+    "bcryptjs": "3.0.3",
+    "better-sqlite3": "13.2.0",
+    "ethers": "6.17.0",
+    "lucide-react": "1.88.0",
+    "next": "16.5.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-is": "19.3.1",
+    "recharts": "3.11.3",
+    "server-only": "0.0.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/better-sqlite3": "9.6.0",
+    "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.5.0",
+    "tailwindcss": "4.3.5",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}

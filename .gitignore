@@ -1,0 +1,38 @@
+# dependencies
+node_modules/
+
+# next.js / build output
+.next/
+out/
+build/
+*.tsbuildinfo
+next-env.d.ts
+
+# tests
+coverage/
+playwright-report/
+playwright-report-chain/
+test-results/
+blob-report/
+
+# env & secrets（不可提交 .env.local 或任何私鑰）
+.env
+.env.local
+.env.*.local
+*.pem
+
+# local database（SQLite 本機資料，不放 public/、不提交）
+data/*.sqlite
+data/*.sqlite-*
+data/*.db
+data/tmp/
+
+# NFT metadata 匯出（npm run nft:export-metadata 的預設輸出）
+metadata-export/
+
+# misc
+.DS_Store
+npm-debug.log*
+
+# Claude 桌面版的本機設定（不屬於專案）
+.claude/

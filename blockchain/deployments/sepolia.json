@@ -1,0 +1,12 @@
+{
+  "network": "sepolia",
+  "chainId": 11155111,
+  "membershipAddress": "0xbdF6E144E4FC4FF7b7880A884587406034C1ed2a",
+  "collectiblesAddress": "0xF870e64aa469162D1c333ee8D26FbbD6C6e50B67",
+  "admin": "0xf0c7328669b16d885A3087b672d46192F4704746",
+  "minter": "0xc7F5e393a2B8aE587fa04d9cCCeEd91295d34B1F",
+  "deployedAt": "2026-12-07T10:04:36.275Z",
+  "blockNumber": 12288043,
+  "membershipDeployTx": "0x408ba04b9d9b61630985b447d7044983cb57ae3840b3781ac9ba3523331a8d8e",
+  "collectiblesDeployTx": "0xc6f39d46102d4b29764d81ad5862ca5780359b41af40a31e47c067c3e95ac227"
+}
