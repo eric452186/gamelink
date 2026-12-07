@@ -255,7 +255,7 @@ API 與 metadata
 - 鏈上流程只在本機 Hardhat 驗證。瀏覽器 E2E 使用注入的測試錢包；**沒有**用真正的 MetaMask 擴充功能做自動化測試，請依 README 8.1 手動操作一次。→ 當晚已用真實 MetaMask 手動完成（本機鏈與 Sepolia），見 Phase 8。
 - 原型不支援在已有鑄造中或已上鏈的 NFT 後更換綁定錢包。
 - `data/gamelink.sqlite` 已於 16:13 經你同意後重建（見文末「資料庫重建」），Phase 2 記載的帳本時間戳差異已消除。
-- 專案目錄不是 Git repo，未 init、未 commit。
+- 專案目錄不是 Git repo，未 init、未 commit。→ 當晚經你同意建立私人 repo，見文末「GitHub 私人 repo」。
 
 **附註**
 - **未經詢問下載了套件（我的疏失）**：Phase 7 一度執行 `npx prettier --write "app/(player)/collection/[id]/page.tsx"`。prettier 不是專案依賴，因此 npx 從 npm 下載了 prettier 3.10.2 到 `~/.npm/_npx/b388654678d519d9/`（約 11 MB，專案外的 npm 快取）。
@@ -402,3 +402,24 @@ API 與 metadata
 - 沒有做 Etherscan 原始碼驗證（需要 Etherscan API key）。
 - 排練備份 `data/rehearsal-sepolia-2026-12-07.sqlite` 是修正前的資料：資產 #60 的 `confirmed_at` 仍是 18:11:08.8（區塊時間 18:11:12）。修正後新鑄造的資產會記區塊時間（見第 6 節）。
 - 臨時改回模擬模式：把 `.env.local` 改名，執行 `npm run db:reset -- --yes` 再重新啟動（見 README 8.3）。
+
+---
+
+## GitHub 私人 repo（2026-12-07 18:55，經你同意）
+
+- **位置**：<https://github.com/eric452186/gamelink>，私人 repo，預設分支 `main`。沒登入時打開會得到 404。
+- **第一次提交** `6c6ef8c`：
+  - 208 個檔案、1.44 MB。
+  - 作者是 `eric452186 <189153012+eric452186@users.noreply.github.com>`，用 GitHub 的 noreply 信箱，不是學校信箱。
+- **沒有上傳**（依 `.gitignore`）：
+  - 有私鑰的設定檔：`.env.local`、`.env.sepolia.local`、`.env.hardhat.local`、`blockchain/.env`。
+  - 資料庫與排練備份：`data/*.sqlite`。
+  - 可重新產生的東西：`node_modules`、`.next`、Hardhat 產物（artifacts、cache、typechain-types）、測試報告。
+  - 本機鏈的部署紀錄 `blockchain/deployments/localhost.json`。
+  - `.claude/`：Claude 桌面版的本機設定，這次新增到 `.gitignore`。
+- **上傳前的檢查**：
+  - 用不印出任何數值的腳本比對：Sepolia minter 與部署者的私鑰都沒有出現在要提交的檔案裡。
+  - 唯一出現的金鑰是 Hardhat 公開測試帳戶 #1，在 `scripts/check-client-bundle.ts` 裡，用來檢查前端 bundle 有沒有夾帶私鑰。
+  - 設定檔裡的網址都不含 API 金鑰；專案檔案裡也沒有學校信箱。
+- **推送後核對**：遠端最新提交與本機一致，遠端檔案數 208，設定檔只有 `.env.example` 與 `blockchain/.env.example` 兩個範本。
+- **之後更新**：`git add -A` → `git commit -m "說明"` → `git push`。

@@ -67,6 +67,8 @@ GameLink 是期末專題原型：**玩家前台**（會員卡、任務、積分�
 
 ## 3. 安裝與啟動（Windows／macOS／Linux）
 
+程式碼放在私人 repo <https://github.com/eric452186/gamelink>，要先被加為協作者才看得到。取得程式碼：`git clone https://github.com/eric452186/gamelink.git`，再進入 `gamelink` 資料夾執行下列步驟。私鑰設定檔（`.env.local` 等）不在 repo 裡，請依 `.env.example` 自行建立。
+
 **macOS／Linux（bash／zsh）**
 
 ```bash
